@@ -4,7 +4,6 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy.Companion.REPLACE
 import androidx.room.Query
-import dedeadend.dterminal.domain.model.TerminalLog
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -15,6 +14,9 @@ interface TerminalLogDao {
 
     @Insert(onConflict = REPLACE)
     suspend fun insertLog(log: TerminalLogEntity)
+
+    @Insert(onConflict = REPLACE)
+    suspend fun insertLogs(logs: List<TerminalLogEntity>)
 
     @Query("DELETE FROM terminal_log")
     suspend fun deleteLogs()

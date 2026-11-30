@@ -9,11 +9,16 @@ import dedeadend.dterminal.domain.repository.SettingsRepository
 import dedeadend.dterminal.domain.repository.TerminalLogRepository
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.onTimeout
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.Volatile
+import kotlin.time.Duration.Companion.milliseconds
 
 @Singleton
 class ShellManager @Inject constructor(
@@ -23,12 +28,18 @@ class ShellManager @Inject constructor(
 ) {
     @Volatile
     private var process: Process? = null
+
+    @Volatile
+    private var isTerminating = false
+
+    @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun execute(command: String, isRoot: Boolean) {
         withContext(dispatchers.default) {
             try {
                 process = ProcessBuilder(if (isRoot) "su" else "sh")
                     .redirectErrorStream(true)
                     .start()
+
                 launch {
                     process?.outputStream?.bufferedWriter()?.use { writer ->
                         command.lines().forEach { cmd ->
@@ -48,19 +59,55 @@ class ShellManager @Inject constructor(
                         writer.flush()
                     }
                 }
-                process?.inputStream?.bufferedReader()?.use { reader ->
-                    var line: String?
-                    while (reader.readLine().also { line = it } != null) {
-                        terminalLogRepository.addLog(TerminalLog(TerminalState.Success, "$line\n"))
+
+                val outputChannel = Channel<TerminalLog>(Channel.BUFFERED)
+                val readerJob = launch(dispatchers.io) {
+                    try {
+                        process?.inputStream?.bufferedReader()?.use { reader ->
+                            var line: String?
+                            while (reader.readLine().also { line = it } != null) {
+                                outputChannel.send(TerminalLog(TerminalState.Success, "$line\n"))
+                            }
+                        }
+                    } catch (e: Exception) {
+                        if (!isTerminating)
+                            terminalLogRepository.addLog(
+                                TerminalLog(
+                                    TerminalState.Error,
+                                    e.message ?: "Unknown Error"
+                                )
+                            )
+                    } finally {
+                        outputChannel.close()
                     }
                 }
+
+                while (true) {
+                    val first = outputChannel.receiveCatching().getOrNull() ?: break
+                    val batch = ArrayList<TerminalLog>().apply { add(first) }
+                    val batchStart = SystemClock.elapsedRealtime()
+                    while (true) {
+                        val remaining = 100L - (SystemClock.elapsedRealtime() - batchStart)
+                        if (remaining <= 0L)
+                            break
+                        val next = select<TerminalLog?> {
+                            outputChannel.onReceiveCatching {
+                                it.getOrNull()
+                            }
+                            onTimeout(remaining.milliseconds) {
+                                null
+                            }
+                        } ?: break
+                        batch.add(next)
+                    }
+                    terminalLogRepository.addLogs(batch)
+                }
+
+                readerJob.join()
                 process?.waitFor()
             } catch (e: Exception) {
                 terminalLogRepository.addLog(
-                    TerminalLog(
-                        TerminalState.Error,
-                        e.message ?: "Unknown Error"
-                    )
+                    TerminalLog(TerminalState.Error, e.message ?: "Unknown Error")
                 )
             } finally {
                 process?.let { process ->
@@ -76,6 +123,7 @@ class ShellManager @Inject constructor(
 
     suspend fun cancel() {
         withContext(dispatchers.default) {
+            isTerminating = true
             if (process == null) {
                 terminalLogRepository.addLog(
                     TerminalLog(TerminalState.Error, "There is no active process")

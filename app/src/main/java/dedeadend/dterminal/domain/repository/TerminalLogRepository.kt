@@ -9,5 +9,7 @@ interface TerminalLogRepository {
 
     suspend fun addLog(log: TerminalLog)
 
+    suspend fun addLogs(logs: List<TerminalLog>)
+
     suspend fun clearLogs()
 }
