@@ -9,15 +9,15 @@ plugins {
 android {
     namespace = "dedeadend.dterminal"
     compileSdk {
-        version = release(36)
+        version = release(37)
     }
 
     defaultConfig {
         applicationId = "dedeadend.dterminal"
         minSdk = 30
-        targetSdk = 36
-        versionCode = 20
-        versionName = "2.0"
+        targetSdk = 37
+        versionCode = 21
+        versionName = "2.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
