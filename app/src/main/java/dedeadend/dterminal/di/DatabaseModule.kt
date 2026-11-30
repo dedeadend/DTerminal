@@ -50,7 +50,7 @@ object DatabaseModule {
         override fun onOpen(db: SupportSQLiteDatabase) {
             super.onOpen(db)
             CoroutineScope(Dispatchers.IO).launch {
-                db.execSQL("DELETE FROM terminal_log WHERE id NOT IN (SELECT id FROM terminal_log ORDER BY id DESC LIMIT 1000)")
+                db.execSQL("DELETE FROM terminal_log WHERE id NOT IN (SELECT id FROM terminal_log ORDER BY id DESC LIMIT 500)")
                 db.execSQL("DELETE FROM history WHERE id NOT IN (SELECT id FROM history ORDER BY id DESC LIMIT 100)")
                 db.execSQL("VACUUM")
             }
