@@ -276,6 +276,20 @@ private fun TerminalTopBar(
                 offset = DpOffset(0.dp, 16.dp)
             ) {
                 DropdownMenuItem(
+                    text = { Text("Donate") },
+                    onClick = {
+                        viewmodel.onEvent(TerminalUiEvent.ToggleToolsMenu(false))
+                        uriHandler.openUri("https://nowpayments.io/donation/dedeadend/")
+                    },
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_donate),
+                            contentDescription = "Donate",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                )
+                DropdownMenuItem(
                     text = { Text("Github") },
                     onClick = {
                         viewmodel.onEvent(TerminalUiEvent.ToggleToolsMenu(false))
