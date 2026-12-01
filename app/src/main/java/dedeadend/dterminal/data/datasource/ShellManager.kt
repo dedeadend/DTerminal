@@ -317,6 +317,9 @@ class ShellManager @Inject constructor(
                 • pip install [package]
                   Download & install a Pure Python package.
             
+                • pip update [package]
+                  Update one package, or all packages when omitted.
+                  
                 • pip uninstall [package]
                   Completely remove an installed package.
             
@@ -374,7 +377,7 @@ class ShellManager @Inject constructor(
                                                   
                                                                 
                                                                 
-                ♠️ DTerminal v2.0 - Developed by DeDeadend
+                ♠️ DTerminal v2.1 - Developed by DeDeadend
                 
                 🌐 GitHub: github.com/dedeadend
                 

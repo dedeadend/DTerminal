@@ -62,7 +62,10 @@ python script.py arg1 arg2
 DTerminal includes a pip-style package workflow for pure-Python packages available from PyPI.
 
 ```text
+py
 pip install package
+pip update package
+pip update
 pip list
 pip uninstall package
 ```
@@ -159,6 +162,7 @@ DTerminal extends standard shell capabilities with a built-in suite of specializ
 | `py` | Line-1 execution trigger | Switch execution engine block to interactive Python mode |
 | `python` | `python [file_path] [args...]` | Execute a local script from storage with CLI args & quotes |
 | `pip install`| `pip install [package]` | Download & install a Pure Python package from PyPI |
+| `pip update` | `pip update [package]` | Update one package, or all packages when omitted |
 | `pip uninstall`| `pip uninstall [package]`| Completely remove an installed package from runtime environment |
 | `pip list` | `pip list` | List all user-installed Python packages |
 
