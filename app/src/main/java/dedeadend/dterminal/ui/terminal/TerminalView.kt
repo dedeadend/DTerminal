@@ -115,6 +115,7 @@ fun Terminal(
                     .fillMaxWidth()
                     .padding(16.dp, 0.dp)
                     .weight(1f),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
                 SelectionContainer {

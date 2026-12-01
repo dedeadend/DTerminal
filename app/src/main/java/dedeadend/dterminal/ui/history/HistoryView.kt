@@ -242,7 +242,7 @@ private fun HistoryItem(
                                 .fillMaxHeight()
                                 .padding(4.dp),
                             thickness = 2.dp,
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.primary
                         )
                         SelectionContainer(
                             modifier = Modifier
