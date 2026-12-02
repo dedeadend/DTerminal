@@ -68,7 +68,27 @@ fun AppNavigation(
                     if (movingRight) -fullWidth else fullWidth
                 }
             )
-        }
+        },
+        predictivePopEnterTransition = { _ ->
+            val movingRight = destinationPosition(targetState.destination.route) >
+                    destinationPosition(initialState.destination.route)
+            slideInHorizontally(
+                animationSpec = tween(TRANSITION_DURATION),
+                initialOffsetX = { fullWidth ->
+                    if (movingRight) fullWidth else -fullWidth
+                }
+            )
+        },
+        predictivePopExitTransition = { _ ->
+            val movingRight = destinationPosition(targetState.destination.route) >
+                    destinationPosition(initialState.destination.route)
+            slideOutHorizontally(
+                animationSpec = tween(TRANSITION_DURATION),
+                targetOffsetX = { fullWidth ->
+                    if (movingRight) -fullWidth else fullWidth
+                }
+            )
+        },
     ) {
         composable(AppDestinations.TERMINAL.name) {
             Terminal(terminalCommandChannel = appViewModel.terminalCommandChannel)
